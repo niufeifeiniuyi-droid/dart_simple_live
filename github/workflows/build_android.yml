@@ -1,0 +1,18 @@
+git clone --depth 1 https://github.com/xiaoyaocz/dart_simple_live.git
+cd dart_simple_live/simple_live_app
+
+# 源码里的 build.gradle.kts 强制校验 key.properties，需先生成自签名证书
+keytool -genkeypair -v -keystore android/release.jks \
+  -keyalg RSA -keysize 2048 -validity 10000 -alias simplelive \
+  -storepass 123456 -keypass 123456 \
+  -dname "CN=SimpleLive, OU=Dev, O=SimpleLive, L=Local, ST=Local, C=CN"
+
+cat <<EOF > android/key.properties
+storeFile=release.jks
+storePassword=123456
+keyPassword=123456
+keyAlias=simplelive
+EOF
+
+flutter pub get
+flutter build apk --release --split-per-abi
